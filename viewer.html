@@ -1,0 +1,1304 @@
+<title>CASTOR3D Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground: #EDF0EE;
+  --panel: #FFFFFF;
+  --viewport: #F6F7F6;
+  --ink: #172024;
+  --ink-2: #3C484D;
+  --muted: #627076;
+  --rule: #D4DBD8;
+  --rule-strong: #B9C3BF;
+  --accent: #0D766F;
+  --accent-soft: #D6ECE9;
+  --accent-ink: #FFFFFF;
+  --surface-a: #9FB3AE;
+  --surface-b: #C9D3CF;
+  --select: #C2410C;
+  --c1: #0072B2; --c2: #D55E00; --c3: #009E73; --c4: #CC79A7;
+  --c5: #56B4E9; --c6: #E69F00; --c7: #7A5195; --c8: #4D4D4D;
+  --others: #B5BDBA;
+  --shadow: 0 1px 2px rgba(23,32,36,.06), 0 4px 16px rgba(23,32,36,.06);
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0C1113; --panel: #131A1D; --viewport: #0A0E10;
+    --ink: #E1E7E5; --ink-2: #BAC5C2; --muted: #8B989C;
+    --rule: #233036; --rule-strong: #34444B;
+    --accent: #4CC2B4; --accent-soft: #163A37; --accent-ink: #06201D;
+    --surface-a: #5E726E; --surface-b: #3E4D4A; --select: #FB923C;
+    --c1: #56B4E9; --c2: #F07A3A; --c3: #2BC79A; --c4: #E59BC8;
+    --c5: #9AD0F5; --c6: #F2B640; --c7: #B79BDB; --c8: #C9CFCD;
+    --others: #46545A;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0C1113; --panel: #131A1D; --viewport: #0A0E10;
+  --ink: #E1E7E5; --ink-2: #BAC5C2; --muted: #8B989C;
+  --rule: #233036; --rule-strong: #34444B;
+  --accent: #4CC2B4; --accent-soft: #163A37; --accent-ink: #06201D;
+  --surface-a: #5E726E; --surface-b: #3E4D4A; --select: #FB923C;
+  --c1: #56B4E9; --c2: #F07A3A; --c3: #2BC79A; --c4: #E59BC8;
+  --c5: #9AD0F5; --c6: #F2B640; --c7: #B79BDB; --c8: #C9CFCD;
+  --others: #46545A;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--ground); color: var(--ink);
+  font: 14px/1.45 var(--sans);
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+}
+header.top {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--panel);
+}
+.brand { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.case { font-weight: 600; font-size: 15px; text-wrap: balance; }
+.case small { font: 400 12px var(--mono); color: var(--muted); margin-left: 8px; }
+.top .spacer { flex: 1; }
+.eigs { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font: 400 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-2); cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.iconbtn { font: 400 12px var(--sans); border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-2); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+
+main.app {
+  display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0;
+}
+aside.rail {
+  background: var(--panel); border-right: 1px solid var(--rule);
+  overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px;
+}
+aside.rail > * { flex-shrink: 0; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule-strong); border-radius: 8px; overflow: hidden; }
+.tabs button {
+  font: 500 13px var(--sans); padding: 8px 0; border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.tabs button + button { border-left: 1px solid var(--rule-strong); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+legend, .label {
+  font: 500 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 2px;
+}
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.row label { color: var(--ink-2); }
+.val { font: 400 12px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+select {
+  font: 400 13px var(--sans); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--rule-strong); border-radius: 6px; padding: 5px 8px; width: 100%;
+}
+.check { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.check input { accent-color: var(--accent); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button {
+  font: 400 12px var(--mono); padding: 4px 8px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-2);
+}
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.info {
+  font: 400 12px/1.6 var(--mono); color: var(--ink-2); background: var(--ground);
+  border-radius: 6px; padding: 8px 10px; font-variant-numeric: tabular-nums; overflow-x: auto;
+}
+.info b { color: var(--ink); font-weight: 500; }
+.note { font-size: 12px; color: var(--muted); max-width: 65ch; }
+.hidden { display: none !important; }
+
+section.stage { display: grid; grid-template-rows: minmax(320px, 1fr) 240px; min-height: 0; min-width: 0; }
+#view { position: relative; background: var(--viewport); min-height: 0; overflow: hidden; }
+#view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.overlay {
+  position: absolute; pointer-events: none; font: 400 12px/1.5 var(--mono);
+  color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+#readout { top: 10px; left: 12px; background: color-mix(in srgb, var(--panel) 86%, transparent); padding: 6px 9px; border-radius: 6px; border: 1px solid var(--rule); min-width: 180px; }
+#readout:empty { display: none; }
+#cbar { left: 12px; bottom: 12px; background: color-mix(in srgb, var(--panel) 86%, transparent); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--rule); }
+#cbar canvas { width: 200px; height: 10px; display: block; border-radius: 2px; }
+#cbar .ticks { display: flex; justify-content: space-between; width: 200px; }
+#cbar .title { color: var(--ink); margin-bottom: 4px; }
+#hint { right: 12px; bottom: 12px; color: var(--muted); }
+.chartwrap { background: var(--panel); border-top: 1px solid var(--rule); position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+.charthead { display: flex; align-items: baseline; gap: 12px; padding: 8px 14px 0; flex-wrap: wrap; }
+.charthead .t { font-weight: 600; font-size: 13px; }
+.charthead .sub { font-size: 12px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; font: 400 11px var(--mono); }
+.legend button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; padding: 2px 0; }
+.legend button[aria-pressed="false"] { opacity: .4; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+#chart { width: 100%; height: 100%; display: block; min-height: 0; }
+#tip {
+  position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule-strong);
+  border-radius: 6px; padding: 6px 8px; font: 400 11px/1.5 var(--mono); color: var(--ink-2);
+  box-shadow: var(--shadow); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 5;
+}
+#drop {
+  position: fixed; inset: 0; display: grid; place-items: center; background: var(--ground); z-index: 20;
+}
+#drop .card { background: var(--panel); border: 1px dashed var(--rule-strong); border-radius: 12px; padding: 28px 32px; max-width: 520px; }
+#drop h2 { margin: 0 0 8px; font-size: 18px; }
+#drop code { font: 12px var(--mono); background: var(--ground); padding: 2px 5px; border-radius: 4px; }
+
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  main.app { grid-template-columns: 1fr; }
+  aside.rail { border-right: 0; border-bottom: 1px solid var(--rule); max-height: none; }
+  section.stage { grid-template-rows: 62vh 260px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<header class="top">
+  <span class="brand">CASTOR3D</span>
+  <span class="case" id="caseTitle">—<small id="caseSub"></small></span>
+  <span class="spacer"></span>
+  <div class="eigs" id="eigs" aria-label="Eigenvalues"></div>
+  <button class="iconbtn" id="themeBtn" title="Switch light / dark">Theme</button>
+</header>
+
+<main class="app">
+  <aside class="rail">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-mode="grid" aria-selected="true">Grid</button>
+      <button role="tab" data-mode="eq" aria-selected="false">Equilibrium</button>
+      <button role="tab" data-mode="sol" aria-selected="false">Solution</button>
+    </div>
+
+    <!-- GRID -->
+    <fieldset data-panel="grid">
+      <legend>Radial finite elements</legend>
+      <div>
+        <div class="row"><label for="gNode">Selected node</label><span class="val" id="gNodeV"></span></div>
+        <input type="range" id="gNode" min="1" max="2" value="1">
+      </div>
+      <div>
+        <div class="row"><label for="gEvery">Surfaces drawn</label><span class="val" id="gEveryV"></span></div>
+        <input type="range" id="gEvery" min="2" max="24" value="9">
+      </div>
+      <div>
+        <span class="label">Cross-section colour</span>
+        <select id="gCap">
+          <option value="h">Element width h(s)</option>
+          <option value="mn">Harmonics at node (mnanz)</option>
+          <option value="none">None</option>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" id="gGauss" checked> Gauss points (4 per element)</label>
+      <div class="info" id="gInfo"></div>
+      <p class="note">Radially: cubic/quadratic Hermite elements between nodes. Poloidally and toroidally the
+        discretisation is spectral, so there is no angular mesh — Gauss points are drawn along 12 rays only to mark radial positions.</p>
+    </fieldset>
+
+    <!-- EQUILIBRIUM -->
+    <fieldset data-panel="eq" class="hidden">
+      <legend>Equilibrium</legend>
+      <div>
+        <span class="label">Colour by</span>
+        <div class="seg" id="eField">
+          <button data-v="modB" aria-pressed="true">|B|</button>
+          <button data-v="sqrtg" aria-pressed="false">|√g|</button>
+          <button data-v="R" aria-pressed="false">R</button>
+          <button data-v="Z" aria-pressed="false">Z</button>
+        </div>
+      </div>
+      <div>
+        <div class="row"><label for="eS">Surface s</label><span class="val" id="eSV"></span></div>
+        <input type="range" id="eS" min="0.02" max="1" step="0.005" value="1">
+      </div>
+      <div>
+        <div class="row"><label for="eNest">Inner surfaces</label><span class="val" id="eNestV"></span></div>
+        <input type="range" id="eNest" min="0" max="6" value="3">
+      </div>
+      <label class="check"><input type="checkbox" id="eLines" checked> Field lines on the surface</label>
+      <div>
+        <span class="label">Profile</span>
+        <select id="eProf">
+          <option value="iota">ι rotational transform</option>
+          <option value="q">q = 1/ι</option>
+          <option value="pres">p pressure [kPa]</option>
+          <option value="itor">I toroidal current [MA]</option>
+          <option value="jpol">J poloidal current [MA]</option>
+          <option value="ftor">Φ toroidal flux</option>
+          <option value="fpol">Ψ poloidal flux</option>
+        </select>
+      </div>
+      <div class="info" id="eInfo"></div>
+    </fieldset>
+
+    <!-- SOLUTION -->
+    <fieldset data-panel="sol" class="hidden">
+      <legend>Eigenfunction</legend>
+      <div>
+        <span class="label">Variable</span>
+        <div class="seg" id="sVar"></div>
+      </div>
+      <div>
+        <span class="label">Show</span>
+        <div class="seg" id="sComp">
+          <button data-v="re" aria-pressed="true">Re</button>
+          <button data-v="im" aria-pressed="false">Im</button>
+          <button data-v="abs" aria-pressed="false">|X|</button>
+        </div>
+      </div>
+      <div>
+        <div class="row"><label for="sPhase">Phase α (Re X·e<sup>iα</sup>)</label><span class="val" id="sPhaseV"></span></div>
+        <input type="range" id="sPhase" min="0" max="360" step="1" value="0">
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="sAnim"> Animate phase</label>
+      </div>
+      <div>
+        <div class="row"><label for="sS">Surface s</label><span class="val" id="sSV"></span></div>
+        <input type="range" id="sS" min="0.02" max="1" step="0.005" value="0.4">
+      </div>
+      <div>
+        <div class="row"><label for="sDisp">Displace by Re v1 (v_s)</label><span class="val" id="sDispV"></span></div>
+        <input type="range" id="sDisp" min="0" max="100" value="0">
+      </div>
+      <div>
+        <span class="label">Toroidal families n</span>
+        <div class="seg" id="sN"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="sRat" checked> Mark integer-q surfaces</label>
+      <div class="info" id="sInfo"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>View</legend>
+      <div>
+        <div class="row"><label for="vExt">Toroidal extent</label><span class="val" id="vExtV"></span></div>
+        <input type="range" id="vExt" min="10" max="360" step="5" value="270">
+      </div>
+      <div>
+        <div class="row"><label for="vStart">Start angle</label><span class="val" id="vStartV"></span></div>
+        <input type="range" id="vStart" min="0" max="360" step="5" value="0">
+      </div>
+      <div>
+        <span class="label">Resolution</span>
+        <div class="seg" id="vRes">
+          <button data-v="lo" aria-pressed="false">Low</button>
+          <button data-v="md" aria-pressed="true">Medium</button>
+          <button data-v="hi" aria-pressed="false">High</button>
+        </div>
+      </div>
+      <div class="seg">
+        <button id="vFace0" title="Look straight at the cross-section where the cut starts">Face start cut</button>
+        <button id="vFace1" title="Look straight at the cross-section where the cut ends">Face end cut</button>
+        <button id="vReset">Whole device</button>
+      </div>
+    </fieldset>
+  </aside>
+
+  <section class="stage">
+    <div id="view">
+      <div class="overlay" id="readout"></div>
+      <div class="overlay" id="cbar"><div class="title" id="cbarT"></div><canvas id="cbarC" width="400" height="20"></canvas><div class="ticks"><span id="cbarMin"></span><span id="cbarMid"></span><span id="cbarMax"></span></div></div>
+      <div class="overlay" id="hint">drag rotate · right-drag pan · scroll zooms to cursor · double-click sets pivot</div>
+    </div>
+    <div class="chartwrap">
+      <div class="charthead"><span class="t" id="chartT"></span><span class="sub" id="chartSub"></span><div class="legend" id="legend"></div></div>
+      <canvas id="chart"></canvas>
+      <div id="tip" class="hidden"></div>
+    </div>
+  </section>
+</main>
+
+<div id="drop" class="hidden"><div class="card">
+  <h2>Load a CASTOR3D bundle</h2>
+  <p class="note">This page has no data embedded. Build one with
+    <code>python -m castor3d.viz --case &lt;dir&gt; --out-num &lt;name&gt;</code> and open the resulting HTML,
+    or choose a bundle <code>.json</code> here.</p>
+  <input type="file" id="file" accept=".json,application/json">
+</div></div>
+
+<script id="c3v-data" type="application/json">/*DATA*/</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+"use strict";
+const TAU = 2 * Math.PI;
+const $ = (id) => document.getElementById(id);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/* ------------------------------------------------------------------ data */
+function dec(a) {
+  const bin = atob(a.b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const T = a.dtype === "f32" ? Float32Array : a.dtype === "i16" ? Int16Array : Int32Array;
+  const out = new T(buf.buffer);
+  out.shape = a.shape;
+  return out;
+}
+
+let D = null;
+function prepare(raw) {
+  const d = raw;
+  d.S = dec(d.S); d.nodes = dec(d.nodes); d.gauss = dec(d.gauss); d.eq_s = dec(d.eq_s);
+  const g = d.geo;
+  g.s = dec(g.s); g.m = Int32Array.from(g.m); g.n = Int32Array.from(g.n); g.K = g.m.length;
+  for (const k of Object.keys(g)) if (g[k] && g[k].b64) g[k] = dec(g[k]);
+  for (const f of Object.values(d.fields)) { f.m = Int32Array.from(f.m); f.n = Int32Array.from(f.n); f.c = dec(f.c); }
+  const P = d.profiles;
+  P.q = P.iota.map((x) => 1 / x);
+  P.pres = P.pres.map((x) => x * 1e-3);
+  P.itor = P.itor.map((x) => x * 1e-6);
+  P.jpol = P.jpol.map((x) => x * 1e-6);
+  for (const s of d.solutions) {
+    s.m = Int32Array.from(s.m); s.n = Int32Array.from(s.n);
+    s.families = [...new Set(s.n)].sort((a, b) => a - b);
+    for (const v of Object.values(s.vars)) {
+      v.h = dec(v.h); v.re = dec(v.re); v.im = dec(v.im); v.scale = dec(v.scale);
+    }
+  }
+  return d;
+}
+
+/* ---------------------------------------------------------- interpolation */
+function bracket(grid, s) {
+  const n = grid.length;
+  if (s <= grid[0]) return [0, 0, 0];
+  if (s >= grid[n - 1]) return [n - 1, n - 1, 0];
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (grid[mid] <= s) lo = mid; else hi = mid; }
+  return [lo, hi, (s - grid[lo]) / (grid[hi] - grid[lo])];
+}
+// row-interpolate a (rows x K) array
+function rowAt(arr, K, grid, s, out) {
+  const [a, b, w] = bracket(grid, s);
+  out = out || new Float32Array(K);
+  const oa = a * K, ob = b * K;
+  for (let k = 0; k < K; k++) out[k] = arr[oa + k] * (1 - w) + arr[ob + k] * w;
+  return out;
+}
+function interp1(xs, ys, x) {
+  const [a, b, w] = bracket(xs, x);
+  return ys[a] * (1 - w) + ys[b] * w;
+}
+
+/* ------------------------------------------------------------ synthesis */
+// f(u_i, v_j) = sum_k a_k cos 2pi(m u + n v) + b_k sin 2pi(m u + n v);  out[i*Nv + j]
+function evalGrid(m, n, a, b, us, vs, out) {
+  const Nu = us.length, Nv = vs.length, K = m.length;
+  out = out || new Float32Array(Nu * Nv);
+  out.fill(0);
+  const cv = new Float32Array(Nv), sv = new Float32Array(Nv);
+  for (let k = 0; k < K; k++) {
+    const ak = a ? a[k] : 0, bk = b ? b[k] : 0;
+    if (ak === 0 && bk === 0) continue;
+    for (let j = 0; j < Nv; j++) { const t = TAU * n[k] * vs[j]; cv[j] = Math.cos(t); sv[j] = Math.sin(t); }
+    for (let i = 0; i < Nu; i++) {
+      const t = TAU * m[k] * us[i], cu = Math.cos(t), su = Math.sin(t);
+      const P = ak * cu + bk * su, Q = bk * cu - ak * su;
+      const o = i * Nv;
+      for (let j = 0; j < Nv; j++) out[o + j] += P * cv[j] + Q * sv[j];
+    }
+  }
+  return out;
+}
+
+const G = { // geometry helpers
+  coefs(s) {
+    const g = D.geo, K = g.K, out = {};
+    for (const key of ["Rc", "Rs", "Zc", "Zs", "Vc", "Vs", "dsRc", "dsRs", "dsZc", "dsZs", "dsVc", "dsVs"])
+      out[key] = g[key] ? rowAt(g[key], K, g.s, s) : null;
+    return out;
+  },
+  // positions on a (u x v) grid at fixed s.  Returns {R, Z, phi, xyz}
+  grid(s, us, vs, withDs) {
+    const g = D.geo, c = G.coefs(s);
+    const R = evalGrid(g.m, g.n, c.Rc, c.Rs, us, vs);
+    const Z = evalGrid(g.m, g.n, c.Zc, c.Zs, us, vs);
+    const V = evalGrid(g.m, g.n, c.Vc, c.Vs, us, vs);
+    const Nu = us.length, Nv = vs.length, xyz = new Float32Array(Nu * Nv * 3), phi = new Float32Array(Nu * Nv);
+    let es = null;
+    if (withDs) {
+      const dR = evalGrid(g.m, g.n, c.dsRc, c.dsRs, us, vs), dZ = evalGrid(g.m, g.n, c.dsZc, c.dsZs, us, vs),
+            dV = evalGrid(g.m, g.n, c.dsVc, c.dsVs, us, vs);
+      es = { dR, dZ, dV };
+    }
+    for (let i = 0; i < Nu; i++) for (let j = 0; j < Nv; j++) {
+      const p = i * Nv + j, ph = TAU * vs[j] + V[p];
+      phi[p] = ph;
+      xyz[3 * p] = R[p] * Math.cos(ph); xyz[3 * p + 1] = Z[p]; xyz[3 * p + 2] = -R[p] * Math.sin(ph);
+    }
+    return { R, Z, phi, xyz, es };
+  },
+};
+
+/* --------------------------------------------------------------- fields */
+function eqFieldGrid(name, s, us, vs, geo) {
+  if (name === "R") return geo.R;
+  if (name === "Z") return geo.Z;
+  const f = D.fields[name];
+  const c = rowAt(f.c, f.m.length, D.eq_s, s);
+  return evalGrid(f.m, f.n, c, null, us, vs);
+}
+const solCache = new Map();
+function solVar(sol, vname) {
+  const key = sol.index + ":" + vname;
+  if (solCache.has(key)) return solCache.get(key);
+  const v = sol.vars[vname], H = v.h.length, NS = D.S.length;
+  const xr = new Float32Array(H * NS), xi = new Float32Array(H * NS);
+  for (let h = 0; h < H; h++) {
+    const sc = v.scale[h] / 32767;
+    for (let k = 0; k < NS; k++) { xr[h * NS + k] = v.re[h * NS + k] * sc; xi[h * NS + k] = v.im[h * NS + k] * sc; }
+  }
+  const m = new Int32Array(H), n = new Int32Array(H);
+  for (let h = 0; h < H; h++) { m[h] = sol.m[v.h[h]]; n[h] = sol.n[v.h[h]]; }
+  // per-harmonic peak, for the spectrum chart
+  const peak = new Float32Array(H);
+  for (let h = 0; h < H; h++) { let p = 0; for (let k = 0; k < NS; k++) { const a = Math.hypot(xr[h * NS + k], xi[h * NS + k]); if (a > p) p = a; } peak[h] = p; }
+  const out = { m, n, xr, xi, H, NS, peak };
+  solCache.set(key, out);
+  return out;
+}
+// harmonic coefficient vectors at s, filtered by enabled n families -> (a,b) for Re and Im
+function solCoefs(sv, s, nOn) {
+  const [a, b, w] = bracket(D.S, s);
+  const re = new Float32Array(sv.H), im = new Float32Array(sv.H);
+  for (let h = 0; h < sv.H; h++) {
+    if (!nOn.has(sv.n[h])) continue;
+    re[h] = sv.xr[h * sv.NS + a] * (1 - w) + sv.xr[h * sv.NS + b] * w;
+    im[h] = sv.xi[h * sv.NS + a] * (1 - w) + sv.xi[h * sv.NS + b] * w;
+  }
+  return { re, im };
+}
+function solGrid(sv, s, us, vs, nOn) {
+  const { re, im } = solCoefs(sv, s, nOn);
+  const neg = re.map((_, h) => -im[h]);
+  return {
+    re: evalGrid(sv.m, sv.n, re, neg, us, vs),
+    im: evalGrid(sv.m, sv.n, im, re, us, vs),
+  };
+}
+
+/* ------------------------------------------------------------ colormaps */
+const DIV = ["#2A5C8F", "#4D82B5", "#88AFD1", "#C3D6E6", "#F1F1EE", "#EDC5B4", "#DB8F73", "#C0563E", "#962E22"];
+const SEQ = ["#440154", "#482878", "#3E4A89", "#31688E", "#26828E", "#1F9E89", "#35B779", "#6DCD59", "#B4DE2C", "#FDE725"];
+const hex2rgb = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+function makeLut(stops) {
+  const c = stops.map(hex2rgb), lut = new Float32Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255 * (c.length - 1), a = Math.min(Math.floor(t), c.length - 2), w = t - a;
+    for (let k = 0; k < 3; k++) lut[3 * i + k] = c[a][k] * (1 - w) + c[a + 1][k] * w;
+  }
+  return lut;
+}
+const LUT = { div: makeLut(DIV), seq: makeLut(SEQ) };
+function colorize(vals, lo, hi, lut, out) {
+  out = out || new Float32Array(vals.length * 3);
+  const span = hi - lo || 1;
+  for (let i = 0; i < vals.length; i++) {
+    let t = (vals[i] - lo) / span; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const q = (t * 255) | 0;
+    // three.js expects linear colours when the renderer outputs sRGB
+    out[3 * i] = srgb2lin(lut[3 * q]); out[3 * i + 1] = srgb2lin(lut[3 * q + 1]); out[3 * i + 2] = srgb2lin(lut[3 * q + 2]);
+  }
+  return out;
+}
+function srgb2lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+function drawColorbar(title, lo, hi, kind, fmt) {
+  const cv = $("cbarC"), ctx = cv.getContext("2d"), lut = LUT[kind];
+  if (!title) { $("cbar").classList.add("hidden"); return; }
+  $("cbar").classList.remove("hidden");
+  for (let x = 0; x < cv.width; x++) {
+    const q = Math.round(x / (cv.width - 1) * 255);
+    ctx.fillStyle = `rgb(${lut[3 * q] * 255},${lut[3 * q + 1] * 255},${lut[3 * q + 2] * 255})`;
+    ctx.fillRect(x, 0, 1, cv.height);
+  }
+  $("cbarT").textContent = title;
+  $("cbarMin").textContent = fmt(lo); $("cbarMax").textContent = fmt(hi);
+  $("cbarMid").textContent = kind === "div" ? "0" : fmt((lo + hi) / 2);
+}
+const fmtE = (x) => (Math.abs(x) >= 1e3 || (Math.abs(x) < 1e-2 && x !== 0)) ? x.toExponential(2) : x.toPrecision(3);
+
+/* ---------------------------------------------------------------- scene */
+let renderer, scene, camera, controls, content, R0 = 1;
+function initScene() {
+  const host = $("view");
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  host.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.12;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.75));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(1, 2, 1.5); scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-1.5, -0.5, -1); scene.add(dl2);
+  content = new THREE.Group(); scene.add(content);
+  new ResizeObserver(resize).observe(host);
+  resize();
+  renderer.domElement.addEventListener("pointermove", onPick);
+  // zoom toward the cursor: before OrbitControls dollies, shift the pivot
+  // part of the way to the surface point under the cursor
+  renderer.domElement.addEventListener("wheel", (ev) => {
+    if (ev.deltaY >= 0) return;
+    const hit = hitAt(ev);
+    if (!hit) return;
+    const d = hit.clone().sub(controls.target).multiplyScalar(0.18);
+    controls.target.add(d); camera.position.add(d);
+  }, { capture: true, passive: true });
+  renderer.domElement.addEventListener("dblclick", (ev) => {
+    const hit = hitAt(ev);
+    if (hit) flyTo(hit, null);
+  });
+  renderer.domElement.addEventListener("pointerleave", () => { $("readout").textContent = ""; });
+  (function loop(t) {
+    requestAnimationFrame(loop);
+    stepFlight(t || performance.now());
+    controls.update();
+    if (state.sol.anim && state.mode === "sol") stepPhase(t);
+    renderer.render(scene, camera);
+  })();
+}
+function resize() {
+  const host = $("view"), w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+}
+function hitAt(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  const p = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(p, camera);
+  const hits = ray.intersectObjects(content.children.filter((o) => o.isMesh), false);
+  return hits.length ? hits[0].point.clone() : null;
+}
+// move pivot (and optionally camera) smoothly
+let flight = null;
+function flyTo(target, position) {
+  const t0 = controls.target.clone(), p0 = camera.position.clone();
+  const p1 = position || p0.clone().add(target.clone().sub(t0));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  flight = { t0, p0, t1: target, p1, start: performance.now(), dur: reduce ? 0 : 450 };
+}
+function stepFlight(now) {
+  if (!flight) return;
+  let k = flight.dur ? Math.min(1, (now - flight.start) / flight.dur) : 1;
+  k = k * k * (3 - 2 * k);
+  controls.target.lerpVectors(flight.t0, flight.t1, k);
+  camera.position.lerpVectors(flight.p0, flight.p1, k);
+  if (k >= 1) flight = null;
+}
+// look straight at the cross-section at v (the exposed side of the cut)
+function faceCut(which) {
+  const [v0, v1] = vRange(), full = state.ext >= 360;
+  const v = which === 0 || full ? v0 : v1;
+  const sOut = state.mode === "eq" ? state.eq.s : 1;
+  const c = curveXYZ(sOut, v, linspace(0, 1, 97));
+  const ctr = new THREE.Vector3();
+  const n = 96;
+  for (let k = 0; k < n; k++) ctr.add(new THREE.Vector3(c[3 * k], c[3 * k + 1], c[3 * k + 2]));
+  ctr.multiplyScalar(1 / n);
+  let rad = 0;
+  for (let k = 0; k < n; k++) rad = Math.max(rad, ctr.distanceTo(new THREE.Vector3(c[3 * k], c[3 * k + 1], c[3 * k + 2])));
+  const ph = TAU * v, ephi = new THREE.Vector3(-Math.sin(ph), 0, -Math.cos(ph)); // direction of increasing phi
+  // the start cut is seen from smaller phi, the end cut from larger phi
+  const dir = which === 0 || full ? ephi.clone().negate() : ephi;
+  const dist = rad / Math.tan((camera.fov * Math.PI / 180) / 2) * 1.25;
+  flyTo(ctr, ctr.clone().add(dir.multiplyScalar(dist)));
+}
+// home view: whole device in frame, seen from above at an angle
+let RMAX = 1;
+function homePos() {
+  const d = RMAX / Math.tan((camera.fov * Math.PI / 180) / 2) * 1.08;
+  return new THREE.Vector3(0.9, 1.15, 1.55).normalize().multiplyScalar(d);
+}
+function resetCamera() {
+  camera.position.copy(homePos());
+  controls.target.set(0, 0, 0);
+  camera.near = R0 * 0.005; camera.far = R0 * 50; camera.updateProjectionMatrix();
+}
+function setBg() { scene.background = new THREE.Color(css("--viewport")); }
+
+function clearContent() {
+  for (const o of [...content.children]) {
+    content.remove(o);
+    o.traverse((c) => { if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
+  }
+}
+// quad-grid mesh from Nu x Nv vertices (row-major i*Nv + j)
+function gridMesh(xyz, Nu, Nv, colors, opts = {}) {
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.BufferAttribute(xyz, 3));
+  if (colors) geom.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  const idx = [];
+  for (let i = 0; i < Nu - 1; i++) for (let j = 0; j < Nv - 1; j++) {
+    const a = i * Nv + j, b = a + 1, c = a + Nv, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  geom.setIndex(idx);
+  geom.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: !!colors, color: colors ? 0xffffff : new THREE.Color(opts.color || css("--surface-a")),
+    side: THREE.DoubleSide, roughness: 0.62, metalness: 0.0, flatShading: false,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    transparent: opts.opacity < 1, opacity: opts.opacity ?? 1,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData = opts.user || {};
+  return mesh;
+}
+function lineObj(points, color, opacity = 1, segments = false) {
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.BufferAttribute(points, 3));
+  const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(color), transparent: opacity < 1, opacity });
+  return segments ? new THREE.LineSegments(geom, mat) : new THREE.Line(geom, mat);
+}
+
+/* ---------------------------------------------------------------- state */
+const RES = { lo: [48, 96, 60], md: [80, 180, 110], hi: [128, 320, 180] }; // Nu, Nv(full torus), Ns(caps)
+const state = {
+  mode: "grid", ext: 270, start: 0, res: "md",
+  grid: { node: 0, every: 9, cap: "h", gauss: true },
+  eq: { field: "modB", s: 1, nest: 3, lines: true, prof: "iota" },
+  sol: { eig: 0, var: "v1", comp: "re", phase: 0, anim: false, s: 0.4, disp: 0, nOn: new Set(), rat: true },
+};
+function vRange() {
+  const v0 = state.start / 360, v1 = v0 + state.ext / 360;
+  return [v0, v1];
+}
+function linspace(a, b, n) { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = a + (b - a) * i / (n - 1); return o; }
+function uGrid() { return linspace(0, 1, RES[state.res][0] + 1); }
+function vGrid() { const [v0, v1] = vRange(); return linspace(v0, v1, Math.max(8, Math.round(RES[state.res][1] * state.ext / 360)) + 1); }
+
+// fixed-v cross-section: positions for rows s_i, cols u_j
+function capXYZ(v, ss, us) {
+  const g = D.geo, Nu = us.length, Ns = ss.length, xyz = new Float32Array(Ns * Nu * 3);
+  const vs = Float32Array.of(v);
+  for (let i = 0; i < Ns; i++) {
+    const c = G.coefs(ss[i]);
+    const R = evalGrid(g.m, g.n, c.Rc, c.Rs, us, vs), Z = evalGrid(g.m, g.n, c.Zc, c.Zs, us, vs),
+          V = evalGrid(g.m, g.n, c.Vc, c.Vs, us, vs);
+    for (let j = 0; j < Nu; j++) {
+      const p = i * Nu + j, ph = TAU * v + V[j];
+      xyz[3 * p] = R[j] * Math.cos(ph); xyz[3 * p + 1] = Z[j]; xyz[3 * p + 2] = -R[j] * Math.sin(ph);
+    }
+  }
+  return xyz;
+}
+function curveXYZ(s, v, us) { return capXYZ(v, Float32Array.of(s), us); }
+function capS(smax) {
+  // denser near the edge, where the mesh is refined
+  const Ns = RES[state.res][2], out = new Float32Array(Ns + 1);
+  for (let i = 0; i <= Ns; i++) out[i] = smax * i / Ns;
+  return out;
+}
+// s-values where iota = 1/q for integer q
+function rationalS(qs) {
+  const P = D.profiles, out = [];
+  for (const q of qs) {
+    const target = 1 / q;
+    for (let i = 0; i < P.s.length - 1; i++) {
+      const a = P.iota[i] - target, b = P.iota[i + 1] - target;
+      if (a === 0 || a * b < 0) { const w = a / (a - b); out.push({ q, s: P.s[i] + w * (P.s[i + 1] - P.s[i]) }); }
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------- builders */
+function buildGrid() {
+  clearContent();
+  const us = uGrid(), vs = vGrid(), Nu = us.length, Nv = vs.length;
+  const [v0, v1] = vRange(), nodes = D.nodes, NN = nodes.length;
+  const sel = state.grid.node, every = state.grid.every;
+  // nested node surfaces, staggered so inner ones show
+  const shown = [];
+  for (let j = NN - 1; j > 0; j -= every) shown.push(j);
+  shown.reverse();
+  const nS = shown.length;
+  shown.forEach((j, k) => {
+    const frac = 0.35 + 0.65 * (k + 1) / nS;
+    const vEnd = v0 + (v1 - v0) * (state.ext >= 360 && k === nS - 1 ? 1 : frac);
+    const vsk = linspace(v0, vEnd, Math.max(6, Math.round(Nv * frac)));
+    const geo = G.grid(nodes[j], us, vsk);
+    const col = k % 2 ? css("--surface-a") : css("--surface-b");
+    content.add(gridMesh(geo.xyz, Nu, vsk.length, null, { color: col, user: { kind: "node", j } }));
+  });
+  // selected node surface, short band past the cut so it reads in 3D
+  {
+    const vsk = linspace(v0, v0 + Math.min(0.12, (v1 - v0)), 24);
+    const geo = G.grid(nodes[sel], us, vsk);
+    content.add(gridMesh(geo.xyz, Nu, vsk.length, null, { color: css("--select"), user: { kind: "node", j: sel } }));
+  }
+  // caps at v0 (and v1 if not full torus)
+  const caps = state.ext >= 360 ? [v0] : [v0, v1];
+  const ss = capS(1), Ns = ss.length;
+  let capVals = null, lo = 0, hi = 1, title = "";
+  if (state.grid.cap !== "none") {
+    capVals = new Float32Array(Ns * Nu);
+    const sol = D.solutions[state.sol.eig] || D.solutions[0];
+    for (let i = 0; i < Ns; i++) {
+      let val;
+      const [a] = bracket(nodes, ss[i]), b = Math.min(a + 1, NN - 1);
+      if (state.grid.cap === "h") val = nodes[b] - nodes[a];
+      else { const jn = Math.abs(ss[i] - nodes[a]) < Math.abs(ss[i] - nodes[b]) ? a : b; val = sol ? sol.mnanz_node[jn] : 0; }
+      for (let j = 0; j < Nu; j++) capVals[i * Nu + j] = val;
+    }
+    lo = Infinity; hi = -Infinity; for (const x of capVals) { if (x < lo) lo = x; if (x > hi) hi = x; }
+    if (hi === lo) hi = lo + 1;
+    title = state.grid.cap === "h" ? "element width h (s units)" : "harmonics per node (mnanz)";
+  }
+  for (const v of caps) {
+    const xyz = capXYZ(v, ss, us);
+    const colors = capVals ? colorize(capVals, lo, hi, LUT.seq) : null;
+    content.add(gridMesh(xyz, Ns, Nu, colors, { color: css("--surface-b"), user: { kind: "cap", v, ss, us, vals: capVals } }));
+    // node curves (element boundaries)
+    const segs = [];
+    for (let j = 1; j < NN; j++) {
+      const c = curveXYZ(nodes[j], v, us);
+      for (let k = 0; k < Nu - 1; k++) segs.push(c[3 * k], c[3 * k + 1], c[3 * k + 2], c[3 * k + 3], c[3 * k + 4], c[3 * k + 5]);
+    }
+    content.add(lineObj(new Float32Array(segs), css("--ink"), 0.35, true));
+    content.add(lineObj(curveXYZ(nodes[sel], v, us), css("--select"), 1));
+    if (state.grid.gauss) {
+      const pts = [], rays = 12, ug = Float32Array.from({ length: rays }, (_, r) => r / rays);
+      const gs = D.gauss.filter((x) => x > 0 && x < 1);
+      for (const s of gs) { const c = curveXYZ(s, v, ug); for (let k = 0; k < c.length; k++) pts.push(c[k]); }
+      const geom = new THREE.BufferGeometry(); geom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts), 3));
+      content.add(new THREE.Points(geom, new THREE.PointsMaterial({ color: new THREE.Color(css("--accent")), size: 2.5, sizeAttenuation: false })));
+    }
+  }
+  drawColorbar(title, lo, hi, "seq", state.grid.cap === "h" ? (x) => x.toExponential(1) : (x) => Math.round(x).toString());
+  updateGridInfo();
+}
+
+function buildEq() {
+  clearContent();
+  const us = uGrid(), vs = vGrid(), Nu = us.length, Nv = vs.length;
+  const [v0, v1] = vRange(), st = state.eq, field = st.field;
+  const surfaces = [st.s];
+  for (let k = 1; k <= st.nest; k++) surfaces.unshift(st.s * k / (st.nest + 1));
+  // evaluate everything first to share a colour range
+  const items = surfaces.map((s, k) => {
+    const frac = surfaces.length === 1 ? 1 : 0.4 + 0.6 * (k + 1) / surfaces.length;
+    const vsk = linspace(v0, v0 + (v1 - v0) * (k === surfaces.length - 1 ? 1 : frac), Math.max(6, Math.round(Nv * frac)));
+    const geo = G.grid(s, us, vsk);
+    return { s, vsk, geo, val: eqFieldGrid(field, s, us, vsk, geo) };
+  });
+  const caps = state.ext >= 360 ? [v0] : [v0, v1];
+  const ss = capS(st.s), capData = caps.map((v) => {
+    const xyz = capXYZ(v, ss, us), val = new Float32Array(ss.length * Nu), vv = Float32Array.of(v);
+    for (let i = 0; i < ss.length; i++) {
+      let row;
+      if (field === "R" || field === "Z") {
+        const g = D.geo, c = G.coefs(ss[i]);
+        row = field === "R" ? evalGrid(g.m, g.n, c.Rc, c.Rs, us, vv) : evalGrid(g.m, g.n, c.Zc, c.Zs, us, vv);
+      } else {
+        const f = D.fields[field], c = rowAt(f.c, f.m.length, D.eq_s, Math.max(ss[i], D.eq_s[0]));
+        row = evalGrid(f.m, f.n, c, null, us, vv);
+      }
+      val.set(row, i * Nu);
+    }
+    return { v, xyz, val };
+  });
+  let lo = Infinity, hi = -Infinity;
+  for (const it of items) for (const x of it.val) { if (x < lo) lo = x; if (x > hi) hi = x; }
+  for (const c of capData) for (let i = Nu; i < c.val.length; i++) { const x = c.val[i]; if (x < lo) lo = x; if (x > hi) hi = x; }
+  for (const it of items) content.add(gridMesh(it.geo.xyz, Nu, it.vsk.length, colorize(it.val, lo, hi, LUT.seq),
+    { user: { kind: "surf", s: it.s, us, vs: it.vsk, vals: it.val } }));
+  for (const c of capData) content.add(gridMesh(c.xyz, ss.length, Nu, colorize(c.val, lo, hi, LUT.seq),
+    { user: { kind: "cap", v: c.v, ss, us, vals: c.val } }));
+  // field lines: straight in (u, v): u = u0 + iota v
+  if (st.lines) {
+    const iota = interp1(D.profiles.s, D.profiles.iota, st.s), nl = 16, segs = [];
+    const vl = linspace(v0, v1, Math.max(60, Math.round(RES[state.res][1] * 2 * state.ext / 360)));
+    for (let l = 0; l < nl; l++) {
+      const u0 = l / nl, pts = [];
+      for (let j = 0; j < vl.length; j++) {
+        const u = u0 + iota * vl[j];
+        const p = G.grid(st.s, Float32Array.of(((u % 1) + 1) % 1), Float32Array.of(vl[j]));
+        pts.push(p.xyz[0], p.xyz[1], p.xyz[2]);
+      }
+      content.add(lineObj(new Float32Array(pts), css("--ink"), 0.85));
+    }
+  }
+  const names = { modB: "|B| [T]", sqrtg: "|√g| [m³]", R: "R [m]", Z: "Z [m]" };
+  drawColorbar(names[field], lo, hi, "seq", (x) => x.toPrecision(3));
+  updateEqInfo();
+}
+
+let solFrame = null; // cached complex values for phase animation
+function buildSol() {
+  clearContent();
+  const sol = D.solutions[state.sol.eig];
+  if (!sol) { drawColorbar("", 0, 1); return; }
+  const st = state.sol, us = uGrid(), vs = vGrid(), Nu = us.length, Nv = vs.length;
+  const [v0, v1] = vRange();
+  const sv = solVar(sol, st.var);
+  // surface at s
+  const geo = G.grid(st.s, us, vs, st.disp > 0);
+  const X = solGrid(sv, st.s, us, vs, st.nOn);
+  if (st.disp > 0) {
+    const v1v = solVar(sol, "v1"), Xd = solGrid(v1v, st.s, us, vs, st.nOn);
+    let mx = 0; for (const x of Xd.re) mx = Math.max(mx, Math.abs(x));
+    const amp = (st.disp / 100) * 0.15 / (mx || 1); // max shift 0.15 in s units
+    const { dR, dZ, dV } = geo.es;
+    for (let p = 0; p < Nu * Nv; p++) {
+      const ds = amp * Xd.re[p], ph = geo.phi[p], R = geo.R[p];
+      geo.xyz[3 * p] += ds * (dR[p] * Math.cos(ph) - R * Math.sin(ph) * dV[p]);
+      geo.xyz[3 * p + 1] += ds * dZ[p];
+      geo.xyz[3 * p + 2] -= ds * (dR[p] * Math.sin(ph) + R * Math.cos(ph) * dV[p]);
+    }
+  }
+  const caps = state.ext >= 360 ? [v0] : [v0, v1];
+  const ss = capS(1);
+  const capData = caps.map((v) => {
+    const xyz = capXYZ(v, ss, us), Ns = ss.length, re = new Float32Array(Ns * Nu), im = new Float32Array(Ns * Nu);
+    const vv = Float32Array.of(v);
+    for (let i = 0; i < Ns; i++) { const r = solGrid(sv, ss[i], us, vv, st.nOn); re.set(r.re, i * Nu); im.set(r.im, i * Nu); }
+    return { v, xyz, re, im, Ns };
+  });
+  let mx = 0;
+  const upd = (re, im) => { for (let i = 0; i < re.length; i++) mx = Math.max(mx, Math.hypot(re[i], im[i])); };
+  upd(X.re, X.im); for (const c of capData) upd(c.re, c.im);
+  const surfMesh = gridMesh(geo.xyz, Nu, Nv, new Float32Array(Nu * Nv * 3), { user: { kind: "surf", s: st.s, us, vs } });
+  content.add(surfMesh);
+  const capMeshes = capData.map((c) => {
+    const m = gridMesh(c.xyz, c.Ns, Nu, new Float32Array(c.Ns * Nu * 3), { user: { kind: "cap", v: c.v, ss, us } });
+    content.add(m); return m;
+  });
+  // integer-q surfaces drawn on the caps
+  if (st.rat) {
+    for (const r of rationalS([1, 2, 3, 4, 5])) for (const v of caps) {
+      content.add(lineObj(curveXYZ(r.s, v, linspace(0, 1, 181)), css("--ink"), 0.9));
+    }
+  }
+  solFrame = { mx, parts: [{ mesh: surfMesh, re: X.re, im: X.im }, ...capMeshes.map((m, k) => ({ mesh: m, re: capData[k].re, im: capData[k].im }))] };
+  recolorSol();
+  updateSolInfo();
+}
+function recolorSol() {
+  if (!solFrame) return;
+  const st = state.sol, a = st.phase * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const mx = solFrame.mx || 1;
+  const abs = st.comp === "abs";
+  for (const p of solFrame.parts) {
+    const n = p.re.length, val = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const r = p.re[i] * ca - p.im[i] * sa, im = p.re[i] * sa + p.im[i] * ca;
+      val[i] = abs ? Math.hypot(r, im) : st.comp === "re" ? r : im;
+    }
+    p.vals = val;
+    p.mesh.userData.vals = val;
+    const col = p.mesh.geometry.getAttribute("color");
+    colorize(val, abs ? 0 : -mx, mx, abs ? LUT.seq : LUT.div, col.array);
+    col.needsUpdate = true;
+  }
+  const lab = { rho: "ρ", v1: "v1 (v_s)", v2: "v2 (v_u)", v3: "v3 (v_v)", t: "T", p: "p", a1: "A1 (A_s)", a2: "A2 (A_u)", a3: "A3 (A_v)" }[st.var] || st.var;
+  const comp = { re: "Re", im: "Im", abs: "|·|" }[st.comp];
+  drawColorbar(`${comp} ${lab}  [arb.]`, abs ? 0 : -mx, mx, abs ? "seq" : "div", fmtE);
+}
+let lastT = null;
+function stepPhase(t) {
+  if (lastT === null) lastT = t;
+  const dt = (t - lastT) / 1000; lastT = t;
+  state.sol.phase = (state.sol.phase + dt * 60) % 360;
+  $("sPhase").value = Math.round(state.sol.phase); $("sPhaseV").textContent = Math.round(state.sol.phase) + "°";
+  recolorSol();
+}
+
+/* ------------------------------------------------------------- picking */
+var ray = new THREE.Raycaster();
+let pickPending = false;
+function onPick(ev) {
+  if (pickPending) return;
+  pickPending = true;
+  requestAnimationFrame(() => {
+    pickPending = false;
+    const r = renderer.domElement.getBoundingClientRect();
+    const p = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(p, camera);
+    const hits = ray.intersectObjects(content.children.filter((o) => o.isMesh), false);
+    if (!hits.length) { $("readout").textContent = ""; return; }
+    const h = hits[0], u = h.object.userData, i = h.face.a, pos = h.point;
+    const Rm = Math.hypot(pos.x, pos.z), Zm = pos.y;
+    let phiDeg = Math.atan2(-pos.z, pos.x) * 180 / Math.PI; if (phiDeg < 0) phiDeg += 360;
+    let lines = [];
+    if (u.kind === "cap") {
+      const Nu = u.us.length, si = Math.floor(i / Nu), uj = i % Nu;
+      lines.push(`s ${u.ss[si].toFixed(4)}   u ${u.us[uj].toFixed(3)}`);
+    } else if (u.kind === "surf") {
+      const Nv = u.vs.length, ui = Math.floor(i / Nv), vj = i % Nv;
+      lines.push(`s ${u.s.toFixed(4)}   u ${u.us[ui].toFixed(3)}   v ${(u.vs[vj] % 1).toFixed(3)}`);
+    } else if (u.kind === "node") {
+      lines.push(`node ${u.j + 1}   s ${D.nodes[u.j].toFixed(5)}`);
+    }
+    lines.push(`R ${Rm.toFixed(3)} m   Z ${Zm.toFixed(3)} m   φ ${phiDeg.toFixed(1)}°`);
+    if (u.vals) lines.push(`value ${fmtE(u.vals[i])}`);
+    $("readout").innerHTML = lines.join("<br>");
+  });
+}
+
+/* --------------------------------------------------------------- charts */
+const chart = { cv: $("chart"), series: [], segs: [], vlines: [], ylab: "", xr: [0, 1], yr: [0, 1], hover: null, onClick: null, tip: null };
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => span / s <= n) || 10 * mag;
+  const out = []; for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9 * step; t += step) out.push(+t.toPrecision(10));
+  return out;
+}
+function drawChart() {
+  const c = chart.cv, dpr = Math.min(window.devicePixelRatio, 2), W = c.clientWidth, H = c.clientHeight;
+  if (!W || !H) return;
+  c.width = W * dpr; c.height = H * dpr;
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const L = 58, Rr = 16, T = 10, B = 28, pw = W - L - Rr, ph = H - T - B;
+  chart.box = { L, T, pw, ph };
+  const [x0, x1] = chart.xr, [y0, y1] = chart.yr;
+  const X = (x) => L + (x - x0) / (x1 - x0) * pw, Y = (y) => T + ph - (y - y0) / (y1 - y0) * ph;
+  chart.X = X; chart.Y = Y;
+  ctx.font = `11px ${css("--mono")}`; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--rule"); ctx.lineWidth = 1;
+  for (const t of niceTicks(y0, y1)) {
+    ctx.beginPath(); ctx.moveTo(L, Y(t) + .5); ctx.lineTo(L + pw, Y(t) + .5); ctx.stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(fmtTick(t), L - 6, Y(t));
+  }
+  for (const t of niceTicks(x0, x1, 10)) {
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(fmtTick(t), X(t), T + ph + 6);
+  }
+  ctx.strokeStyle = css("--rule-strong"); ctx.beginPath(); ctx.moveTo(L, T + ph + .5); ctx.lineTo(L + pw, T + ph + .5); ctx.stroke();
+  ctx.textAlign = "right"; ctx.fillText("s", L + pw, T + ph + 6 + 12 > H ? T + ph - 12 : T + ph + 6);
+  ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.fillStyle = css("--muted"); ctx.fillText(chart.ylab, 0, 0); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  for (const v of chart.vlines) {
+    ctx.strokeStyle = v.color || css("--muted"); ctx.lineWidth = v.width || 1; ctx.setLineDash(v.dash || []);
+    ctx.beginPath(); ctx.moveTo(X(v.x) + .5, T); ctx.lineTo(X(v.x) + .5, T + ph); ctx.stroke();
+    if (v.label) { ctx.setLineDash([]); ctx.fillStyle = v.color || css("--muted"); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(v.label, X(v.x) + 4, T + 2); }
+  }
+  ctx.setLineDash([]);
+  for (const sg of chart.segs) {
+    ctx.strokeStyle = sg.color; ctx.lineWidth = sg.width || 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(X(sg.x0), Y(sg.y)); ctx.lineTo(X(sg.x1), Y(sg.y)); ctx.stroke();
+  }
+  for (const s of chart.series) {
+    if (s.hidden) continue;
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let i = 0; i < s.x.length; i++) { const px = X(s.x[i]), py = Y(s.y[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke();
+  }
+  // direct labels at each series' peak (<= 4)
+  const lab = chart.series.filter((s) => !s.hidden && s.label && s.direct).slice(0, 4);
+  ctx.font = `500 11px ${css("--mono")}`;
+  for (const s of lab) {
+    let k = 0; for (let i = 1; i < s.y.length; i++) if (s.y[i] > s.y[k]) k = i;
+    ctx.fillStyle = css("--ink-2"); ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(s.label, Math.min(X(s.x[k]) + 4, L + pw - 60), Y(s.y[k]) - 3);
+  }
+  if (chart.hover != null) {
+    ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(X(chart.hover) + .5, T); ctx.lineTo(X(chart.hover) + .5, T + ph); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+function fmtTick(t) {
+  const a = Math.abs(t);
+  if (a !== 0 && (a < 1e-2 || a >= 1e4)) return (+t.toPrecision(3)).toExponential().replace(/\.?0+e/, "e");
+  return +t.toPrecision(4) + "";
+}
+chart.cv.addEventListener("pointermove", (ev) => {
+  if (!chart.box) return;
+  const r = chart.cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, { L, T, pw, ph } = chart.box;
+  if (x < L || x > L + pw || y < T || y > T + ph) { chart.hover = null; $("tip").classList.add("hidden"); drawChart(); return; }
+  const s = chart.xr[0] + (x - L) / pw * (chart.xr[1] - chart.xr[0]), yv = chart.yr[0] + (T + ph - y) / ph * (chart.yr[1] - chart.yr[0]);
+  chart.hover = s; drawChart();
+  const html = chart.tip ? chart.tip(s, yv) : "";
+  const tip = $("tip");
+  if (!html) { tip.classList.add("hidden"); return; }
+  tip.innerHTML = html; tip.classList.remove("hidden");
+  const tw = tip.offsetWidth, wrap = chart.cv.parentElement.getBoundingClientRect();
+  tip.style.left = Math.min(ev.clientX - wrap.left + 14, wrap.width - tw - 8) + "px";
+  tip.style.top = Math.max(4, ev.clientY - wrap.top - tip.offsetHeight - 10) + "px";
+});
+chart.cv.addEventListener("pointerleave", () => { chart.hover = null; $("tip").classList.add("hidden"); drawChart(); });
+chart.cv.addEventListener("click", (ev) => {
+  if (!chart.box || !chart.onClick) return;
+  const r = chart.cv.getBoundingClientRect(), { L, pw } = chart.box;
+  const s = chart.xr[0] + (ev.clientX - r.left - L) / pw * (chart.xr[1] - chart.xr[0]);
+  if (s >= chart.xr[0] && s <= chart.xr[1]) chart.onClick(s);
+});
+new ResizeObserver(() => drawChart()).observe(chart.cv);
+
+const CAT = () => ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6", "--c7", "--c8"].map(css);
+function setLegend(items, onToggle) {
+  const el = $("legend"); el.innerHTML = "";
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-pressed", it.on === false ? "false" : "true");
+    b.innerHTML = `<i style="background:${it.color}"></i>${it.label}`;
+    if (onToggle) b.onclick = () => onToggle(it, b); else b.style.cursor = "default";
+    el.appendChild(b);
+  }
+}
+
+function chartGrid() {
+  const sol = D.solutions[state.sol.eig] || D.solutions[0];
+  $("chartT").textContent = "Harmonic window";
+  $("chartSub").textContent = "which (m, n) are discretised at each radius · click to select a node";
+  chart.series = []; chart.segs = []; chart.ylab = "poloidal m";
+  const sel = D.nodes[state.grid.node];
+  chart.vlines = [{ x: sel, color: css("--select"), width: 1.5, label: `node ${state.grid.node + 1}` }];
+  if (!sol) { setLegend([]); drawChart(); return; }
+  const fam = sol.families, cols = CAT();
+  let mlo = Infinity, mhi = -Infinity;
+  for (let h = 0; h < sol.m.length; h++) {
+    const ci = fam.indexOf(sol.n[h]);
+    for (const [i0, i1] of sol.window[h]) chart.segs.push({ x0: D.S[i0], x1: D.S[i1], y: sol.m[h], color: cols[ci % 8], width: 2.5 });
+    mlo = Math.min(mlo, sol.m[h]); mhi = Math.max(mhi, sol.m[h]);
+  }
+  // resonance m = -n q for each family (convention m + n q = 0)
+  const P = D.profiles;
+  fam.forEach((n, ci) => {
+    if (n === 0) return;
+    chart.series.push({ x: P.s, y: P.q.map((q) => -n * q), color: css("--ink"), width: 1, label: "" });
+  });
+  chart.xr = [0, 1]; chart.yr = [mlo - 1, mhi + 1];
+  setLegend([...fam.map((n, i) => ({ label: `n = ${n}`, color: cols[i % 8] })), { label: "resonance m = −n·q", color: css("--ink") }]);
+  chart.onClick = (s) => { const [a, b] = bracket(D.nodes, s); const j = Math.abs(D.nodes[a] - s) < Math.abs(D.nodes[b] - s) ? a : b; setNode(j); };
+  chart.tip = (s, mval) => {
+    const m = Math.round(mval), [k] = bracket(D.S, s), hs = [];
+    for (let h = 0; h < sol.m.length; h++) if (sol.m[h] === m && sol.window[h].some(([a, b]) => k >= a && k <= b)) hs.push(sol.n[h]);
+    return `s ${s.toFixed(3)} · m ${m}<br>` + (hs.length ? `present for n = ${hs.join(", ")}` : "not in the window");
+  };
+  drawChart();
+}
+function chartEq() {
+  const P = D.profiles, key = state.eq.prof;
+  const label = { iota: "ι", q: "q", pres: "p [kPa]", itor: "I_tor [MA]", jpol: "J_pol [MA]", ftor: "Φ", fpol: "Ψ" }[key];
+  $("chartT").textContent = $("eProf").selectedOptions[0].textContent;
+  $("chartSub").textContent = "dashed: integer-q surfaces · click to move the surface";
+  const y = P[key];
+  let lo = Math.min(...y), hi = Math.max(...y); const pad = 0.06 * (hi - lo || 1);
+  chart.series = [{ x: P.s, y, color: css("--c1"), width: 2, label }];
+  chart.segs = []; chart.ylab = label;
+  chart.vlines = rationalS([1, 2, 3, 4, 5]).map((r) => ({ x: r.s, dash: [4, 4], label: `q=${r.q}` }));
+  chart.vlines.push({ x: state.eq.s, color: css("--select"), width: 1.5 });
+  chart.xr = [0, 1]; chart.yr = [lo - pad, hi + pad];
+  setLegend([]);
+  chart.onClick = (s) => { state.eq.s = Math.max(0.02, s); $("eS").value = state.eq.s; syncLabels(); rebuild(); };
+  chart.tip = (s) => `s ${s.toFixed(3)}<br>${label} ${fmtE(interp1(P.s, y, s))}`;
+  drawChart();
+}
+function chartSol() {
+  const sol = D.solutions[state.sol.eig];
+  if (!sol) return;
+  const sv = solVar(sol, state.sol.var), NS = sv.NS, cols = CAT();
+  $("chartT").textContent = `Harmonic amplitudes |X_mn(s)| · ${state.sol.var}`;
+  $("chartSub").textContent = "8 largest harmonics coloured, the rest grey · click to move the surface";
+  const order = Array.from({ length: sv.H }, (_, h) => h).filter((h) => state.sol.nOn.has(sv.n[h])).sort((a, b) => sv.peak[b] - sv.peak[a]);
+  const top = order.slice(0, 8), rest = order.slice(8, 60);
+  const mk = (h) => { const y = new Float32Array(NS); for (let k = 0; k < NS; k++) y[k] = Math.hypot(sv.xr[h * NS + k], sv.xi[h * NS + k]); return y; };
+  chart.series = [
+    ...rest.map((h) => ({ x: D.S, y: mk(h), color: css("--others"), width: 1, label: "" })),
+    ...top.map((h, i) => ({ x: D.S, y: mk(h), color: cols[i], width: 2, label: `(${sv.m[h]},${sv.n[h]})`, direct: i < 4, h })).reverse(),
+  ];
+  chart.segs = []; chart.ylab = "|X_mn| [arb.]";
+  chart.vlines = state.sol.rat ? rationalS([1, 2, 3, 4, 5]).map((r) => ({ x: r.s, dash: [4, 4], label: `q=${r.q}` })) : [];
+  chart.vlines.push({ x: state.sol.s, color: css("--select"), width: 1.5 });
+  chart.xr = [0, 1]; chart.yr = [0, (top.length ? sv.peak[top[0]] : 1) * 1.08];
+  setLegend(top.map((h, i) => ({ label: `(${sv.m[h]},${sv.n[h]})`, color: cols[i], h })), (it, b) => {
+    const s = chart.series.find((x) => x.h === it.h); s.hidden = !s.hidden; b.setAttribute("aria-pressed", s.hidden ? "false" : "true"); drawChart();
+  });
+  chart.onClick = (s) => { state.sol.s = Math.max(0.02, s); $("sS").value = state.sol.s; syncLabels(); rebuild(); };
+  chart.tip = (s) => {
+    const vis = chart.series.filter((x) => x.label && !x.hidden).map((x) => [x.label, interp1(D.S, x.y, s), x.color]);
+    vis.sort((a, b) => b[1] - a[1]);
+    return `s ${s.toFixed(3)}<br>` + vis.slice(0, 6).map(([l, v, c]) => `<span style="color:${c}">■</span> ${l}  ${fmtE(v)}`).join("<br>");
+  };
+  drawChart();
+}
+
+/* ------------------------------------------------------------ info text */
+function updateGridInfo() {
+  const j = state.grid.node, s = D.nodes[j], NN = D.nodes.length;
+  const hl = j > 0 ? D.nodes[j] - D.nodes[j - 1] : NaN, hr = j < NN - 1 ? D.nodes[j + 1] - D.nodes[j] : NaN;
+  const sol = D.solutions[state.sol.eig] || D.solutions[0];
+  const mn = sol ? sol.mnanz_node[j] : null;
+  let fams = "";
+  if (sol) {
+    const [k] = bracket(D.S, s);
+    const per = {};
+    for (let h = 0; h < sol.m.length; h++) if (sol.window[h].some(([a, b]) => k >= a && k <= b)) {
+      const n = sol.n[h]; per[n] = per[n] || [1e9, -1e9]; per[n][0] = Math.min(per[n][0], sol.m[h]); per[n][1] = Math.max(per[n][1], sol.m[h]);
+    }
+    fams = Object.keys(per).sort((a, b) => a - b).map((n) => `n ${String(n).padStart(3)}: m ${per[n][0]}…${per[n][1]}`).join("<br>");
+  }
+  $("gInfo").innerHTML =
+    `<b>node ${j + 1}</b> of ${NN}   s = ${s.toFixed(5)}<br>` +
+    `h left ${isNaN(hl) ? "—" : hl.toExponential(2)}   right ${isNaN(hr) ? "—" : hr.toExponential(2)}<br>` +
+    (mn != null ? `harmonics (mnanz) <b>${mn}</b>   DOFs/node nbg = 2·8·${mn} = <b>${16 * mn}</b><br>` : "") + fams;
+}
+function updateEqInfo() {
+  const s = state.eq.s, P = D.profiles, iota = interp1(P.s, P.iota, s);
+  $("eInfo").innerHTML = `s = <b>${s.toFixed(3)}</b><br>ι = ${iota.toFixed(4)}   q = ${(1 / iota).toFixed(4)}<br>` +
+    `p = ${interp1(P.s, P.pres, s).toFixed(2)} kPa<br>nfp = ${D.nfp}${D.stell_sym ? "   stellarator-symmetric" : ""}`;
+}
+function updateSolInfo() {
+  const sol = D.solutions[state.sol.eig];
+  if (!sol) { $("sInfo").textContent = "no eigenfunction in this bundle"; return; }
+  const sv = solVar(sol, state.sol.var);
+  let best = 0; for (let h = 1; h < sv.H; h++) if (sv.peak[h] > sv.peak[best]) best = h;
+  $("sInfo").innerHTML = `eigenfunction <b>#${sol.index}</b><br>` +
+    (sol.growth != null ? `growth ${sol.growth.toExponential(4)} s⁻¹<br>freq ${sol.freq.toExponential(3)} s⁻¹<br>` : "") +
+    `${sv.H} harmonics kept for ${state.sol.var}<br>dominant (m, n) = (${sv.m[best]}, ${sv.n[best]})`;
+}
+
+/* ----------------------------------------------------------- controls */
+function syncLabels() {
+  $("gNodeV").textContent = `${state.grid.node + 1} · s ${D.nodes[state.grid.node].toFixed(4)}`;
+  $("gEveryV").textContent = `every ${state.grid.every} nodes`;
+  $("eSV").textContent = state.eq.s.toFixed(3);
+  $("eNestV").textContent = state.eq.nest;
+  $("sSV").textContent = state.sol.s.toFixed(3);
+  $("sPhaseV").textContent = Math.round(state.sol.phase) + "°";
+  $("sDispV").textContent = state.sol.disp ? state.sol.disp + "%" : "off";
+  $("vExtV").textContent = state.ext + "°";
+  $("vStartV").textContent = state.start + "°";
+}
+let rebuildPending = false;
+function rebuild() {
+  if (rebuildPending) return;
+  rebuildPending = true;
+  requestAnimationFrame(() => {
+    rebuildPending = false;
+    if (state.mode === "grid") { buildGrid(); chartGrid(); }
+    else if (state.mode === "eq") { buildEq(); chartEq(); }
+    else { buildSol(); chartSol(); }
+  });
+}
+function setNode(j) { state.grid.node = j; $("gNode").value = j + 1; syncLabels(); rebuild(); }
+function segGroup(id, onPick) {
+  const el = $(id);
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of el.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    onPick(b.dataset.v);
+  });
+}
+function bindControls() {
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+    state.mode = b.dataset.mode;
+    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== state.mode));
+    $("readout").textContent = "";
+    rebuild();
+  }));
+  const NN = D.nodes.length;
+  $("gNode").max = NN; $("gNode").value = state.grid.node + 1;
+  $("gNode").oninput = (e) => setNode(+e.target.value - 1);
+  $("gEvery").oninput = (e) => { state.grid.every = +e.target.value; syncLabels(); rebuild(); };
+  $("gCap").onchange = (e) => { state.grid.cap = e.target.value; rebuild(); };
+  $("gGauss").onchange = (e) => { state.grid.gauss = e.target.checked; rebuild(); };
+  segGroup("eField", (v) => { state.eq.field = v; rebuild(); });
+  $("eS").oninput = (e) => { state.eq.s = +e.target.value; syncLabels(); rebuild(); };
+  $("eNest").oninput = (e) => { state.eq.nest = +e.target.value; syncLabels(); rebuild(); };
+  $("eLines").onchange = (e) => { state.eq.lines = e.target.checked; rebuild(); };
+  $("eProf").onchange = (e) => { state.eq.prof = e.target.value; chartEq(); };
+  segGroup("sComp", (v) => { state.sol.comp = v; recolorSol(); });
+  $("sPhase").oninput = (e) => { state.sol.phase = +e.target.value; syncLabels(); recolorSol(); };
+  $("sAnim").onchange = (e) => { state.sol.anim = e.target.checked; lastT = null; };
+  $("sS").oninput = (e) => { state.sol.s = +e.target.value; syncLabels(); rebuild(); };
+  $("sDisp").oninput = (e) => { state.sol.disp = +e.target.value; syncLabels(); rebuild(); };
+  $("sRat").onchange = (e) => { state.sol.rat = e.target.checked; rebuild(); };
+  $("vExt").oninput = (e) => { state.ext = +e.target.value; syncLabels(); rebuild(); };
+  $("vStart").oninput = (e) => { state.start = +e.target.value; syncLabels(); rebuild(); };
+  segGroup("vRes", (v) => { state.res = v; rebuild(); });
+  $("vReset").onclick = () => {
+    flyTo(new THREE.Vector3(0, 0, 0), homePos());
+  };
+  $("vFace0").onclick = () => faceCut(0);
+  $("vFace1").onclick = () => faceCut(1);
+  $("themeBtn").onclick = () => {
+    const root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    const cur = root.dataset.theme || (dark ? "dark" : "light");
+    root.dataset.theme = cur === "dark" ? "light" : "dark";
+    setBg(); rebuild();
+  };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setBg(); rebuild(); });
+}
+function buildSolControls() {
+  const sol = D.solutions[state.sol.eig];
+  const vEl = $("sVar"); vEl.innerHTML = "";
+  if (!sol) return;
+  const lab = { rho: "ρ", v1: "v1", v2: "v2", v3: "v3", t: "T", p: "p", a1: "A1", a2: "A2", a3: "A3" };
+  if (!sol.vars[state.sol.var]) state.sol.var = Object.keys(sol.vars)[0];
+  for (const v of Object.keys(sol.vars)) {
+    const b = document.createElement("button"); b.dataset.v = v; b.textContent = lab[v] || v;
+    b.setAttribute("aria-pressed", v === state.sol.var ? "true" : "false"); vEl.appendChild(b);
+  }
+  const nEl = $("sN"); nEl.innerHTML = "";
+  state.sol.nOn = new Set(sol.families);
+  for (const n of sol.families) {
+    const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", "true");
+    b.onclick = () => {
+      if (state.sol.nOn.has(n)) state.sol.nOn.delete(n); else state.sol.nOn.add(n);
+      b.setAttribute("aria-pressed", state.sol.nOn.has(n) ? "true" : "false"); rebuild();
+    };
+    nEl.appendChild(b);
+  }
+}
+function buildEigChips() {
+  const el = $("eigs"); el.innerHTML = "";
+  D.solutions.forEach((s, i) => {
+    const b = document.createElement("button"); b.className = "chip";
+    b.setAttribute("aria-pressed", i === state.sol.eig ? "true" : "false");
+    b.textContent = `#${s.index}  γ ${s.growth != null ? s.growth.toExponential(3) : "?"} s⁻¹`;
+    b.title = s.freq != null ? `frequency ${s.freq.toExponential(3)} s⁻¹` : "";
+    b.onclick = () => {
+      state.sol.eig = i;
+      el.querySelectorAll(".chip").forEach((x, k) => x.setAttribute("aria-pressed", k === i ? "true" : "false"));
+      buildSolControls(); syncLabels(); rebuild();
+    };
+    el.appendChild(b);
+  });
+}
+
+/* ----------------------------------------------------------------- boot */
+function start(raw) {
+  D = prepare(raw);
+  $("drop").classList.add("hidden");
+  $("caseTitle").firstChild.textContent = D.title;
+  $("caseSub").textContent = `${D.out_num} · nfp ${D.nfp} · ${D.nodes.length} radial nodes`;
+  R0 = D.geo.Rc ? D.geo.Rc[D.geo.m.findIndex((m, k) => m === 0 && D.geo.n[k] === 0)] : 1;
+  { // bound on R at the boundary: sum of |R_mn| on the last row
+    const K = D.geo.K, last = (D.geo.s.length - 1) * K; let r = 0;
+    for (let k = 0; k < K; k++) r += Math.abs(D.geo.Rc[last + k]) + (D.geo.Rs ? Math.abs(D.geo.Rs[last + k]) : 0);
+    RMAX = r;
+  }
+  // select the node closest to the q = 1 surface if there is one
+  const r1 = rationalS([1])[0];
+  state.grid.node = r1 ? (() => { const [a, b] = bracket(D.nodes, r1.s); return Math.abs(D.nodes[a] - r1.s) < Math.abs(D.nodes[b] - r1.s) ? a : b; })() : Math.floor(D.nodes.length / 2);
+  if (r1) { state.sol.s = Math.round(r1.s * 0.8 * 200) / 200; $("sS").value = state.sol.s; }
+  initScene(); setBg(); resetCamera();
+  bindControls(); buildEigChips(); buildSolControls(); syncLabels();
+  $("sVar").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.sol.var = b.dataset.v;
+    $("sVar").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    rebuild();
+  });
+  rebuild();
+}
+(function boot() {
+  const txt = $("c3v-data").textContent.trim();
+  if (txt && txt !== "/*DATA*/") { start(JSON.parse(txt)); return; }
+  $("drop").classList.remove("hidden");
+  $("file").onchange = async (e) => { const f = e.target.files[0]; if (f) start(JSON.parse(await f.text())); };
+})();
+</script>
